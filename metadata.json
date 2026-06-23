@@ -1,0 +1,6 @@
+{
+  "name": "FileScout",
+  "description": "Discover hidden files across any website with AI-powered document discovery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
