@@ -123,13 +123,15 @@ export default function Dashboard() {
     if (!/^https?:\/\//i.test(formattedUrl)) {
       formattedUrl = `https://${formattedUrl}`;
     }
-    navigate(`/results?url=${encodeURIComponent(formattedUrl)}`);
+    // Add timestamp to force re-scan even for the same URL
+    navigate(`/results?url=${encodeURIComponent(formattedUrl)}&t=${Date.now()}`);
   };
 
   const handleNewScanSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newScanUrl.trim()) return;
     handleLoadScan(newScanUrl);
+    setNewScanUrl(""); // Clear input after submitting
   };
 
   return (
@@ -138,31 +140,33 @@ export default function Dashboard() {
       <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[80vw] max-w-[900px] h-[300px] rounded-full bg-blue-500/5 blur-[100px] -z-10 pointer-events-none" />
 
       {/* Header and Title */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
-            <Shield className="w-6 h-6 text-blue-600" />
-            Compliance Command Center
-          </h1>
-          <p className="text-xs text-slate-500 mt-1 font-sans">
-            Oversee corporate domains, monitor discovered assets, and audit document exposure.
-          </p>
-        </div>
+      <div className="text-center mb-8">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 flex items-center justify-center gap-2">
+          <Shield className="w-6 h-6 text-blue-600" />
+          Dashboard
+        </h1>
+        <p className="text-xs text-slate-500 mt-1 font-sans">
+          Your scans, stats, and history at a glance.
+        </p>
+      </div>
 
-        {/* Mini quick-scan input inside dashboard header */}
-        <form onSubmit={handleNewScanSubmit} className="flex items-center rounded-xl bg-white border border-slate-200 p-1 pl-3 shadow-sm focus-within:border-blue-500/50 transition-all max-w-sm w-full md:w-auto">
-          <Search className="w-3.5 h-3.5 text-slate-400 mr-2 flex-shrink-0" />
+      {/* Centered Scan Input Section */}
+      <div className="flex justify-center mb-10">
+        <form onSubmit={handleNewScanSubmit} className="flex items-center rounded-2xl bg-white border border-slate-200 p-1.5 pl-5 shadow-sm focus-within:border-blue-500/50 focus-within:shadow-[0_0_20px_rgba(59,130,246,0.08)] transition-all w-full max-w-xl">
+          <Search className="w-4 h-4 text-slate-400 mr-3 flex-shrink-0" />
           <input
             type="text"
             value={newScanUrl}
             onChange={(e) => setNewScanUrl(e.target.value)}
-            className="w-full bg-transparent border-none outline-none text-xs text-slate-800 placeholder-slate-400 focus:ring-0 font-sans"
-            placeholder="Scan another domain..."
+            className="w-full bg-transparent border-none outline-none text-sm text-slate-800 placeholder-slate-400 focus:ring-0 font-sans"
+            placeholder="Enter a website URL to scan..."
+            id="dashboard-scan-input"
           />
           <button
             type="submit"
             disabled={!newScanUrl.trim()}
-            className="bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-semibold px-3 py-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50 flex-shrink-0"
+            className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50 flex-shrink-0"
+            id="dashboard-scan-btn"
           >
             Scan
           </button>
@@ -184,18 +188,18 @@ export default function Dashboard() {
           {/* Card 1: Total Scans */}
           <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between group">
             <span className="text-[10px] uppercase font-mono tracking-widest text-slate-450 font-bold group-hover:text-blue-600 transition-colors">
-              Scanned Domains
+              Total Scans
             </span>
             <div className="flex items-baseline gap-2 mt-2">
               <span className="text-2xl font-bold font-mono text-slate-800">{stats?.totalScans || 0}</span>
-              <span className="text-[10px] text-slate-400">domains</span>
+              <span className="text-[10px] text-slate-400">websites</span>
             </div>
           </div>
 
           {/* Card 2: Total Files */}
           <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between group">
             <span className="text-[10px] uppercase font-mono tracking-widest text-slate-450 font-bold group-hover:text-indigo-600 transition-colors">
-              Discovered Assets
+              Total Files
             </span>
             <div className="flex items-baseline gap-2 mt-2">
               <span className="text-2xl font-bold font-mono text-slate-800">{stats?.totalFiles || 0}</span>
@@ -207,7 +211,7 @@ export default function Dashboard() {
           <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between group">
             <div className="flex justify-between items-center">
               <span className="text-[10px] uppercase font-mono tracking-widest text-slate-450 font-bold group-hover:text-red-500 transition-colors">
-                PDF Documents
+                PDF Files
               </span>
               <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-500/10 text-red-500 uppercase">PDF</span>
             </div>
@@ -223,7 +227,7 @@ export default function Dashboard() {
           <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between group">
             <div className="flex justify-between items-center">
               <span className="text-[10px] uppercase font-mono tracking-widest text-slate-450 font-bold group-hover:text-blue-500 transition-colors">
-                Word Documents
+                Word Files
               </span>
               <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-500 uppercase">DOC</span>
             </div>
@@ -253,13 +257,13 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Main Compliance Scan Log */}
+      {/* Scan History Section */}
       <div className="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm" id="dashboard-scans-panel">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
           <div>
-            <h2 className="text-base font-bold text-slate-800">Compliance Catalogs</h2>
+            <h2 className="text-base font-bold text-slate-800">Scan History</h2>
             <p className="text-[11px] text-slate-450 mt-0.5 font-sans">
-              All indexed domains and their corresponding discovered files.
+              All your scanned websites and their discovered files.
             </p>
           </div>
 
@@ -270,7 +274,7 @@ export default function Dashboard() {
               type="text"
               value={historySearchQuery}
               onChange={(e) => setHistorySearchQuery(e.target.value)}
-              placeholder="Search compliance log..."
+              placeholder="Search scans..."
               className="w-full bg-transparent border-none outline-none px-1 text-xs text-slate-800 placeholder-slate-400 font-sans"
             />
             {historySearchQuery && (
@@ -288,14 +292,14 @@ export default function Dashboard() {
         {historyLoading ? (
           <div className="flex flex-col items-center justify-center py-24">
             <Loader2 className="w-7 h-7 text-blue-600 animate-spin mb-3" />
-            <span className="text-xs text-slate-550">Accessing catalog registry...</span>
+            <span className="text-xs text-slate-550">Loading scans...</span>
           </div>
         ) : historyScans.length === 0 ? (
           <div className="text-center py-20 px-4">
             <Globe className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-            <h3 className="text-sm font-bold text-slate-800">No scanned compliance domains found</h3>
+            <h3 className="text-sm font-bold text-slate-800">No scans found</h3>
             <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto leading-relaxed font-sans">
-              You haven't scanned any corporate domains yet or the filters returned no entries.
+              You haven't scanned any websites yet. Use the search bar above to scan your first website.
             </p>
           </div>
         ) : (
@@ -303,10 +307,10 @@ export default function Dashboard() {
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50 text-[10px] uppercase font-mono tracking-wider text-slate-450">
-                  <th className="py-4 px-6 font-semibold">Target Domain</th>
+                  <th className="py-4 px-6 font-semibold">Website</th>
                   <th className="py-4 px-6 font-semibold">Title</th>
-                  <th className="py-4 px-6 font-semibold">Audit Completed</th>
-                  <th className="py-4 px-6 font-semibold text-center">Files Discovered</th>
+                  <th className="py-4 px-6 font-semibold">Scanned At</th>
+                  <th className="py-4 px-6 font-semibold text-center">Files Found</th>
                   <th className="py-4 px-6 font-semibold text-right">Actions</th>
                 </tr>
               </thead>
@@ -332,7 +336,7 @@ export default function Dashboard() {
                         onClick={() => handleLoadScan(scan.url)}
                         className="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-100 text-[10px] font-semibold text-blue-600 cursor-pointer transition-colors"
                       >
-                        Load Scan
+                        View
                       </button>
                       <button
                         onClick={() => handleDeleteClick(scan.id)}
@@ -377,10 +381,10 @@ export default function Dashboard() {
 
       <ConfirmDialog
         isOpen={deleteDialogOpen}
-        title="Delete Scan History"
-        message="Are you sure you want to permanently delete this scan? This will remove all discovered files and history logs from your catalog registry."
-        confirmText="Delete Audit"
-        cancelText="Keep Audit"
+        title="Delete Scan"
+        message="Are you sure you want to delete this scan? This will remove all files and history for this website."
+        confirmText="Delete"
+        cancelText="Cancel"
         type="danger"
         onConfirm={handleConfirmDelete}
         onCancel={() => {

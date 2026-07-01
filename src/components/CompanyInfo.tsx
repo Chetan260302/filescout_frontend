@@ -23,7 +23,7 @@ export default function CompanyInfo() {
       {/* HOW IT WORKS SECTION */}
       <section id="how-it-works" className="scroll-mt-24">
         <div className="text-center max-w-3xl mx-auto mb-8">
-          <span className="text-xs font-semibold text-blue-400 uppercase tracking-widest font-display">Three Step Protocol</span>
+          <span className="text-xs font-semibold text-blue-400 uppercase tracking-widest font-display">How It Works</span>
           <h2 className="text-2xl sm:text-4xl font-display font-light text-slate-900 tracking-tight mt-2">
             Simple. Automated. <span className="font-serif italic text-blue-500">Precise.</span>
           </h2>
@@ -38,9 +38,9 @@ export default function CompanyInfo() {
             <div className="w-12 h-12 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center font-display font-light text-blue-600 text-base mb-4">
               01
             </div>
-            <h3 className="text-xs font-semibold text-slate-800 font-display uppercase tracking-wider">Submit URL</h3>
+            <h3 className="text-xs font-semibold text-slate-800 font-display uppercase tracking-wider">Enter URL</h3>
             <p className="text-xs text-slate-600 mt-2.5 max-w-xs leading-relaxed font-sans">
-              Enter the target domain address into the command bar inside our responsive landing console above.
+              Paste any website URL into the search bar above and hit scan.
             </p>
           </div>
 
@@ -49,9 +49,9 @@ export default function CompanyInfo() {
             <div className="w-12 h-12 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center font-display font-light text-blue-600 text-base mb-4">
               02
             </div>
-            <h3 className="text-xs font-semibold text-slate-800 font-display uppercase tracking-wider">Recursive Retrieval</h3>
+            <h3 className="text-xs font-semibold text-slate-800 font-display uppercase tracking-wider">Deep Scan</h3>
             <p className="text-xs text-slate-600 mt-2.5 max-w-xs leading-relaxed font-sans">
-              Our automated indexing agents parse directory structures, isolated files, page assets, and index maps.
+              We crawl the website and find all downloadable documents like PDFs, DOCX, PPT, and more.
             </p>
           </div>
 
@@ -60,9 +60,9 @@ export default function CompanyInfo() {
             <div className="w-12 h-12 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center font-display font-light text-blue-600 text-base mb-4">
               03
             </div>
-            <h3 className="text-xs font-semibold text-slate-800 font-display uppercase tracking-wider">Explore and Extract</h3>
+            <h3 className="text-xs font-semibold text-slate-800 font-display uppercase tracking-wider">Download Files</h3>
             <p className="text-xs text-slate-600 mt-2.5 max-w-xs leading-relaxed font-sans">
-              Filter results by file format, browse summaries, review metadata levels, and copy original secure URLs.
+              Browse, filter, and download the files we found.
             </p>
           </div>
         </div>
@@ -74,35 +74,35 @@ export default function CompanyInfo() {
           <div className="max-w-md">
             <span className="text-xs font-semibold text-blue-600 uppercase tracking-widest font-display">Get in Touch</span>
             <h3 className="text-xl sm:text-2xl font-display font-light text-black tracking-tight mt-2">
-              Have questions exploring? Our compliance team is here.
+              Have questions? We're here to help.
             </h3>
             <p className="text-xs text-black leading-relaxed mt-3 font-sans">
-              Need assistance auditing protected paths, or curious about custom file format schemas? Shoot us a thread.
+              Need help with scanning or have a feature request? Drop us a message.
             </p>
           </div>
 
           <form onSubmit={handleContactSubmit} className="w-full max-w-sm flex flex-col gap-3" id="contact-form">
             <div>
-              <label className="text-[10px] font-display uppercase tracking-wider text-black mb-1 block">Your Enterprise Email</label>
+              <label className="text-[10px] font-display uppercase tracking-wider text-black mb-1 block">Your Email</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@company.com"
+                placeholder="you@example.com"
                 className="w-full h-10 rounded-lg bg-white border border-slate-200 px-3.5 text-xs font-sans text-slate-800 focus:outline-none focus:border-blue-500/50 focus:bg-white transition-all font-medium"
                 id="contact-email-input"
               />
             </div>
 
             <div>
-              <label className="text-[10px] font-display uppercase tracking-wider text-black mb-1 block">Message / Inquiry</label>
+              <label className="text-[10px] font-display uppercase tracking-wider text-black mb-1 block">Message</label>
               <textarea
                 required
                 rows={3}
                 value={msg}
                 onChange={(e) => setMsg(e.target.value)}
-                placeholder="Describe your scanning requirements or feature request..."
+                placeholder="Tell us what's on your mind..."
                 className="w-full rounded-lg bg-white border border-slate-200 p-3.5 text-xs font-sans text-slate-800 focus:outline-none focus:border-blue-500/50 focus:bg-white transition-all font-medium resize-none"
                 id="contact-msg-textarea"
               />
@@ -116,7 +116,7 @@ export default function CompanyInfo() {
               {submitted ? (
                 <>
                   <Check className="w-4 h-4 text-emerald-400" />
-                  <span>Inquiry Sent Successfully!</span>
+                  <span>Message Sent!</span>
                 </>
               ) : (
                 <span>Send Message</span>
@@ -128,7 +128,7 @@ export default function CompanyInfo() {
 
       {/* FOOTER */}
       <footer className="text-center pt-8 border-t border-slate-200 text-[11px] text-slate-450 flex flex-col sm:flex-row items-center justify-between gap-4 font-display">
-        <span>© 2026 FileScout. All metadata and intelligence parameters reserved.</span>
+        <span>© 2026 FileScout. All rights reserved.</span>
         <div className="flex gap-6 uppercase tracking-wider">
           <span className="hover:text-slate-700 cursor-pointer transition-colors">Privacy</span>
           <span className="hover:text-slate-700 cursor-pointer transition-colors">Terms</span>

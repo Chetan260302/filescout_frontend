@@ -22,7 +22,7 @@ export default function RegisterPage() {
     dispatch(clearError());
   }, [dispatch]);
 
-  // Redirect on successful registration
+  // Redirect on successful registration (or if already authenticated)
   useEffect(() => {
     if (isAuthenticated) {
       if (pendingUrl) {
@@ -59,10 +59,10 @@ export default function RegisterPage() {
             <ShieldCheck className="w-6 h-6" />
           </div>
           <h2 className="text-2xl font-display font-semibold text-slate-900 tracking-tight">
-            Request Registry Access
+            Create Account
           </h2>
           <p className="text-xs text-slate-500 mt-2 max-w-xs mx-auto font-sans leading-relaxed">
-            Create an enterprise profile to authenticate and query crawl indexing services.
+            Create your account to get started.
           </p>
         </div>
 
@@ -100,7 +100,7 @@ export default function RegisterPage() {
           {/* Email input field */}
           <div>
             <label className="text-[10px] font-display uppercase tracking-wider text-slate-500 mb-1.5 block">
-              Enterprise Email
+              Email
             </label>
             <div className="relative">
               <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -112,7 +112,7 @@ export default function RegisterPage() {
                 disabled={loading}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@company.com"
+                placeholder="you@example.com"
                 className="w-full h-11 pl-10 pr-4 rounded-xl bg-slate-50/50 border border-slate-200 text-slate-800 text-xs focus:outline-none focus:border-blue-500/50 focus:bg-white transition-all font-medium placeholder-slate-400 disabled:opacity-50"
                 id="register-email-input"
               />
@@ -122,7 +122,7 @@ export default function RegisterPage() {
           {/* Password input field */}
           <div>
             <label className="text-[10px] font-display uppercase tracking-wider text-slate-500 mb-1.5 block">
-              Security Password
+              Password
             </label>
             <div className="relative">
               <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -151,11 +151,11 @@ export default function RegisterPage() {
             {loading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin text-white" />
-                <span>Creating Profile...</span>
+                <span>Creating account...</span>
               </>
             ) : (
               <>
-                <span>Register & Continue</span>
+                <span>Sign Up</span>
                 <ArrowRight className="w-4 h-4 text-white" />
               </>
             )}
@@ -181,7 +181,7 @@ export default function RegisterPage() {
             className="text-[10px] text-slate-450 hover:text-slate-700 font-display font-semibold tracking-wider uppercase cursor-pointer"
             id="register-back-btn"
           >
-            ← Back to Landing Console
+            ← Back to Home
           </button>
         </div>
       </motion.div>

@@ -13,23 +13,53 @@ interface AuthState {
         fullName: string
     } | null
 }
+
+// Helper to get token from either storage
+const getStoredToken = (key: string) => localStorage.getItem(key) || sessionStorage.getItem(key);
+
 const initialState: AuthState = {
     loading: false,
     error: null,
-    accessToken: localStorage.getItem("accessToken") || null,
-    refreshToken: localStorage.getItem("refreshToken") || null,
-    isAuthenticated: !!localStorage.getItem("accessToken"),
-    user: localStorage.getItem("userEmail") ? { 
-        email: localStorage.getItem("userEmail") || "",
-        fullName: localStorage.getItem("userFullName") || ""
+    accessToken: getStoredToken("accessToken") || null,
+    refreshToken: getStoredToken("refreshToken") || null,
+    isAuthenticated: !!getStoredToken("accessToken"),
+    user: getStoredToken("userEmail") ? { 
+        email: getStoredToken("userEmail") || "",
+        fullName: getStoredToken("userFullName") || ""
     } : null
 }
 
+// Helper to save auth data to the chosen storage
+const saveToStorage = (data: { accessToken: string; refreshToken: string; email: string; fullName: string }, rememberMe: boolean) => {
+    const storage = rememberMe ? localStorage : sessionStorage;
+    // Clear from both storages first
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    localStorage.removeItem("userEmail");
+    localStorage.removeItem("userFullName");
+    localStorage.removeItem("rememberMe");
+    sessionStorage.removeItem("accessToken");
+    sessionStorage.removeItem("refreshToken");
+    sessionStorage.removeItem("userEmail");
+    sessionStorage.removeItem("userFullName");
+
+    storage.setItem("accessToken", data.accessToken);
+    storage.setItem("refreshToken", data.refreshToken);
+    storage.setItem("userEmail", data.email);
+    storage.setItem("userFullName", data.fullName);
+
+    // Always save rememberMe preference in localStorage so we can read it later
+    if (rememberMe) {
+        localStorage.setItem("rememberMe", "true");
+    }
+};
+
 export const LoginUser = createAsyncThunk(
     "auth/login",
-    async (payload: LoginRequest, { rejectWithValue }) => {
+    async (payload: LoginRequest & { rememberMe?: boolean }, { rejectWithValue }) => {
         try {
-            return await login(payload)
+            const result = await login({ email: payload.email, password: payload.password })
+            return { ...result, rememberMe: payload.rememberMe ?? false }
         } catch (error: any) {
             return rejectWithValue(error?.response?.data?.message || "Login failed")
         }
@@ -58,10 +88,16 @@ const authSlice = createSlice({
             state.refreshToken = null
             state.isAuthenticated = false
             state.user = null
+            // Clear from both storages
             localStorage.removeItem("accessToken")
             localStorage.removeItem("refreshToken")
             localStorage.removeItem("userEmail")
             localStorage.removeItem("userFullName")
+            localStorage.removeItem("rememberMe")
+            sessionStorage.removeItem("accessToken")
+            sessionStorage.removeItem("refreshToken")
+            sessionStorage.removeItem("userEmail")
+            sessionStorage.removeItem("userFullName")
         },
         clearError: (state) => {
             state.error = null
@@ -76,6 +112,7 @@ const authSlice = createSlice({
             .addCase(LoginUser.fulfilled, (state, action) => {
                 state.loading = false
                 const responseData = action.payload.data;
+                const rememberMe = action.payload.rememberMe ?? false;
                 state.accessToken = responseData.accessToken;
                 state.refreshToken = responseData.refreshToken;
                 state.isAuthenticated = true;
@@ -83,10 +120,12 @@ const authSlice = createSlice({
                     email: responseData.email || "",
                     fullName: responseData.fullName || "" 
                 };
-                localStorage.setItem("accessToken", responseData.accessToken);
-                localStorage.setItem("refreshToken", responseData.refreshToken);
-                localStorage.setItem("userEmail", responseData.email || "");
-                localStorage.setItem("userFullName", responseData.fullName || "");
+                saveToStorage({
+                    accessToken: responseData.accessToken,
+                    refreshToken: responseData.refreshToken,
+                    email: responseData.email || "",
+                    fullName: responseData.fullName || ""
+                }, rememberMe);
             }).addCase(LoginUser.rejected, (state, action) => {
                 state.loading = false;
                 state.error = action.payload as string;
@@ -105,10 +144,13 @@ const authSlice = createSlice({
                     email: responseData.email || "",
                     fullName: responseData.fullName || "" 
                 };
-                localStorage.setItem("accessToken", responseData.accessToken);
-                localStorage.setItem("refreshToken", responseData.refreshToken);
-                localStorage.setItem("userEmail", responseData.email || "");
-                localStorage.setItem("userFullName", responseData.fullName || "");
+                // New registrations always use localStorage (remember by default)
+                saveToStorage({
+                    accessToken: responseData.accessToken,
+                    refreshToken: responseData.refreshToken,
+                    email: responseData.email || "",
+                    fullName: responseData.fullName || ""
+                }, true);
             }).addCase(RegisterUser.rejected, (state, action) => {
                 state.loading = false;
                 state.error = action.payload as string;

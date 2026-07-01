@@ -8,6 +8,7 @@ import { LoginUser, clearError } from "@/slices/authSlice";
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(!!localStorage.getItem("rememberMe"));
   
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -21,7 +22,7 @@ export default function LoginPage() {
     dispatch(clearError());
   }, [dispatch]);
 
-  // Redirect on successful login
+  // Redirect on successful login (or if already authenticated)
   useEffect(() => {
     if (isAuthenticated) {
       if (pendingUrl) {
@@ -36,7 +37,7 @@ export default function LoginPage() {
     e.preventDefault();
     if (!email.trim() || !password.trim()) return;
 
-    dispatch(LoginUser({ email, password }));
+    dispatch(LoginUser({ email, password, rememberMe }));
   };
 
   return (
@@ -58,13 +59,13 @@ export default function LoginPage() {
             <ShieldCheck className="w-6 h-6" />
           </div>
           <h2 className="text-2xl font-display font-semibold text-slate-900 tracking-tight">
-            Security Clearance
+            Sign In
           </h2>
           <p className="text-xs text-slate-500 mt-2 max-w-xs mx-auto font-sans leading-relaxed">
             {pendingUrl ? (
-              <span>Authentication required to scan <strong className="text-blue-600 font-mono break-all">{pendingUrl.replace(/https?:\/\//g, '').split('/')[0]}</strong></span>
+              <span>Sign in to scan <strong className="text-blue-600 font-mono break-all">{pendingUrl.replace(/https?:\/\//g, '').split('/')[0]}</strong></span>
             ) : (
-              "Sign in to access advanced website asset parsing tools"
+              "Welcome back! Sign in to your account."
             )}
           </p>
         </div>
@@ -81,7 +82,7 @@ export default function LoginPage() {
           {/* Email input field */}
           <div>
             <label className="text-[10px] font-display uppercase tracking-wider text-slate-500 mb-1.5 block">
-              Enterprise Email
+              Email
             </label>
             <div className="relative">
               <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -93,7 +94,7 @@ export default function LoginPage() {
                 disabled={loading}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@company.com"
+                placeholder="you@example.com"
                 className="w-full h-11 pl-10 pr-4 rounded-xl bg-slate-50/50 border border-slate-200 text-slate-800 text-xs focus:outline-none focus:border-blue-500/50 focus:bg-white transition-all font-medium placeholder-slate-400 disabled:opacity-50"
                 id="login-email-input"
               />
@@ -104,13 +105,14 @@ export default function LoginPage() {
           <div>
             <div className="flex justify-between items-center mb-1.5">
               <label className="text-[10px] font-display uppercase tracking-wider text-slate-500 block">
-                Security Password
+                Password
               </label>
               <button
                 type="button"
+                onClick={() => navigate("/forgot-password")}
                 className="text-[10px] text-blue-600 hover:text-blue-700 font-semibold font-display tracking-wide cursor-pointer"
               >
-                Forgot?
+                Forgot Password?
               </button>
             </div>
             <div className="relative">
@@ -130,6 +132,23 @@ export default function LoginPage() {
             </div>
           </div>
 
+          {/* Remember Me Checkbox */}
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+              className="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500/30 cursor-pointer"
+              id="remember-me-checkbox"
+            />
+            <label 
+              htmlFor="remember-me-checkbox" 
+              className="text-[11px] text-slate-500 font-sans cursor-pointer select-none"
+            >
+              Remember me
+            </label>
+          </div>
+
           {/* Sign In Button */}
           <button
             type="submit"
@@ -140,11 +159,11 @@ export default function LoginPage() {
             {loading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin text-white" />
-                <span>Authorizing Identity...</span>
+                <span>Signing in...</span>
               </>
             ) : (
               <>
-                <span>Authorize & Continue</span>
+                <span>Sign In</span>
                 <ArrowRight className="w-4 h-4 text-white" />
               </>
             )}
@@ -159,7 +178,7 @@ export default function LoginPage() {
             className="text-blue-600 hover:underline font-semibold font-display tracking-wide cursor-pointer"
             id="login-register-link"
           >
-            Request Access
+            Sign Up
           </button>
         </div>
 
@@ -170,7 +189,7 @@ export default function LoginPage() {
             className="text-[10px] text-slate-450 hover:text-slate-700 font-display font-semibold tracking-wider uppercase cursor-pointer"
             id="login-back-btn"
           >
-            ← Back to Landing Console
+            ← Back to Home
           </button>
         </div>
       </motion.div>

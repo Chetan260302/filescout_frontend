@@ -3,7 +3,7 @@ import { Search, ArrowRight, Loader2, FileText, CheckCircle2, CloudDownload, Dow
 import { motion, AnimatePresence } from "motion/react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { ScanUrl } from "@/slices/scanSlice";
+import { ScanUrl, reset } from "@/slices/scanSlice";
 import { getScanHistory, searchScans, deleteScan, getScanDetails } from "@/services/scanService";
 import ConfirmDialog from "@/components/ConfirmDialog";
 
@@ -21,16 +21,16 @@ interface ScannedFile {
 }
 
 const RANDOM_LOGS = [
-  "Resolving target domain DNS coordinates...",
-  "Initiating parallel deep web scanner engine...",
-  "Fetching index files and robot.txt overrides...",
-  "Parsing HTML nodes to isolate file extensions...",
-  "Inspecting open directory listings...",
-  "Decompressing embedded layout maps...",
-  "Extracting page-level hyperlink meta-headers...",
-  "Running file type validation scans...",
-  "Deduplicating relative asset references...",
-  "Mapping document classification heuristics..."
+  "Connecting to website...",
+  "Starting scan engine...",
+  "Checking for downloadable files...",
+  "Scanning page links and directories...",
+  "Looking for PDFs, DOCX, PPT files...",
+  "Analyzing page structure...",
+  "Collecting file URLs...",
+  "Checking file accessibility...",
+  "Removing duplicate files...",
+  "Finalizing scan results..."
 ];
 
 export default function ResultsPage() {
@@ -38,6 +38,7 @@ export default function ResultsPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const urlParam = searchParams.get("url") || "";
+  const timestampParam = searchParams.get("t") || "";
 
   const [url, setUrl] = useState(urlParam);
   const [status, setStatus] = useState<"scanning" | "completed">(urlParam ? "scanning" : "completed");
@@ -77,12 +78,14 @@ export default function ResultsPage() {
         formattedUrl = `https://${formattedUrl}`;
       }
       setUrl(formattedUrl);
+      // Reset previous scan state before starting new scan
+      dispatch(reset());
       dispatch(ScanUrl(formattedUrl));
     } else {
       setStatus("completed");
       setResults([]);
     }
-  }, [urlParam, dispatch]);
+  }, [urlParam, timestampParam, dispatch]);
 
   useEffect(() => {
     let logsInterval: any;
@@ -144,7 +147,7 @@ export default function ResultsPage() {
             sourceUrl: file.fileUrl,
             author: "External Host",
             creationDate: dateStr,
-            aiSummary: `File detected on domain. File type: ${file.fileType.toUpperCase()}. Crawler accessibility status: ${file.accessible ? "Accessible" : "Restricted"}.`,
+            aiSummary: `${file.fileType.toUpperCase()} file found on this website. Status: ${file.accessible ? "Accessible" : "Restricted"}.`,
             confidentiality,
             accessible: file.accessible
           };
@@ -230,7 +233,7 @@ export default function ResultsPage() {
             sourceUrl: file.fileUrl,
             author: "External Host",
             creationDate: dateStr,
-            aiSummary: `File detected on domain. File type: ${file.fileType?.toUpperCase()}. Crawler accessibility status: ${file.accessible ? "Accessible" : "Restricted"}.`,
+            aiSummary: `${file.fileType?.toUpperCase()} file found on this website. Status: ${file.accessible ? "Accessible" : "Restricted"}.`,
             confidentiality,
             accessible: file.accessible
           };
@@ -386,7 +389,7 @@ export default function ResultsPage() {
                 <div className="flex items-center gap-3">
                   <Loader2 className="w-5 h-5 text-blue-600 animate-spin" />
                   <span className="text-sm font-semibold tracking-wide text-slate-800">
-                    Indexing domain <strong className="text-blue-600 font-mono break-all">{url}</strong>
+                    Scanning <strong className="text-blue-600 font-mono break-all">{url}</strong>
                   </span>
                 </div>
                 <span className="font-mono text-sm font-bold text-blue-600">{Math.min(progress, 100)}%</span>
@@ -402,10 +405,10 @@ export default function ResultsPage() {
 
               {/* Micro-terminal console */}
               <div className="bg-slate-950 rounded-xl p-4 border border-slate-800 font-mono text-[11px] leading-relaxed text-zinc-400 h-28 flex flex-col justify-end">
-                <div className="text-zinc-650 text-[10px] mb-1">CRAWLER PROTOCOL v2.2 // SHADOW SCAN ACTIVE:</div>
+                <div className="text-zinc-650 text-[10px] mb-1">SCANNING...</div>
                 <div className="text-blue-400 flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping inline-block" />
-                  <span>{activeLog || "Initializing crawler context..."}</span>
+                  <span>{activeLog || "Starting scan..."}</span>
                 </div>
               </div>
             </motion.div>
@@ -547,10 +550,10 @@ export default function ResultsPage() {
                     <div className="max-w-md mx-auto py-4">
                       <Globe className="w-12 h-12 text-blue-550 mx-auto mb-4 animate-pulse text-blue-600" />
                       <h3 className="text-lg font-display font-semibold text-slate-800 tracking-tight">
-                        Asset Discovery Command Center
+                        Scan a Website
                       </h3>
                       <p className="text-xs text-slate-500 mt-2 mb-6 font-sans leading-relaxed">
-                        Enter any target website domain below to initiate our deep web crawler and compile document intelligence reports.
+                        Enter a website URL below to find and download all available documents.
                       </p>
 
                       <form onSubmit={handleNewScanSubmit} className="flex items-center rounded-2xl bg-slate-50 border border-slate-200 p-1.5 pl-4 shadow-sm focus-within:border-blue-500/50 focus-within:ring-2 focus-within:ring-blue-100 transition-all">
@@ -730,14 +733,14 @@ export default function ResultsPage() {
           {historyLoading ? (
             <div className="flex flex-col items-center justify-center py-20 bg-white border border-slate-200 rounded-2xl shadow-sm">
               <Loader2 className="w-8 h-8 text-blue-600 animate-spin mb-3" />
-              <span className="text-xs text-slate-500">Retrieving compliance catalog...</span>
+              <span className="text-xs text-slate-500">Loading scans...</span>
             </div>
           ) : historyScans.length === 0 ? (
             <div className="text-center py-20 px-6 rounded-2xl bg-white border border-slate-200 shadow-sm">
               <FileText className="w-12 h-12 text-slate-300 mx-auto mb-4" />
               <h3 className="text-base font-bold text-slate-800">No historic scans</h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1.5 leading-relaxed font-sans font-medium">
-                We couldn't find any compliance record entries matching this criteria. Try scanning a new website!
+                No scan history found. Try scanning a new website!
               </p>
             </div>
           ) : (
@@ -746,7 +749,7 @@ export default function ResultsPage() {
                 <table className="w-full border-collapse text-left">
                   <thead>
                     <tr className="border-b border-slate-100 bg-slate-50 text-[10px] uppercase font-mono tracking-wider text-slate-450">
-                      <th className="py-4 px-6 font-semibold">Target Domain</th>
+                      <th className="py-4 px-6 font-semibold">Website</th>
                       <th className="py-4 px-6 font-semibold">Page Title</th>
                       <th className="py-4 px-6 font-semibold">Scanned At</th>
                       <th className="py-4 px-6 font-semibold text-center">Files Found</th>
@@ -840,7 +843,7 @@ export default function ResultsPage() {
             >
               <div>
                 <div className="flex items-center justify-between mb-8 pb-4 border-b border-slate-150">
-                  <span className="text-xs text-slate-400 tracking-wider uppercase font-mono">Document Intelligence Report</span>
+                  <span className="text-xs text-slate-400 tracking-wider uppercase font-mono">File Details</span>
                   <button
                     onClick={() => setSelectedFile(null)}
                     className="text-slate-500 hover:text-slate-900 hover:bg-slate-100 p-1.5 rounded-lg transition-colors cursor-pointer"
@@ -894,20 +897,20 @@ export default function ResultsPage() {
                 </div>
 
                 <div className="mb-8 bg-blue-50/50 border border-blue-100 rounded-xl p-5">
-                  <h4 className="text-xs font-semibold text-blue-600 mb-2 uppercase tracking-wider font-mono">Cognitive Insight</h4>
+                  <h4 className="text-xs font-semibold text-blue-600 mb-2 uppercase tracking-wider font-mono">Summary</h4>
                   <p className="text-sm text-slate-700 leading-relaxed font-sans">{selectedFile.aiSummary}</p>
                 </div>
 
                 <div className="space-y-4">
-                  <h4 className="text-xs font-semibold text-slate-450 uppercase tracking-wider font-mono mb-2">Core Registry Attributes</h4>
+                  <h4 className="text-xs font-semibold text-slate-450 uppercase tracking-wider font-mono mb-2">File Details</h4>
                   
                   <div className="flex justify-between py-2 border-b border-slate-100 text-xs">
-                    <span className="text-slate-500">Document Publisher</span>
+                    <span className="text-slate-500">Author</span>
                     <span className="text-slate-700 text-right font-medium">{selectedFile.author}</span>
                   </div>
 
                   <div className="flex justify-between py-2 border-b border-slate-100 text-xs">
-                    <span className="text-slate-500">Network Host Path</span>
+                    <span className="text-slate-500">Source URL</span>
                     <span className="text-blue-600 text-right truncate max-w-[240px] hover:underline flex items-center gap-1 cursor-pointer">
                       <Globe className="w-3.5 h-3.5 inline-block" />
                       {selectedFile.sourceUrl}
@@ -915,7 +918,7 @@ export default function ResultsPage() {
                   </div>
 
                   <div className="flex justify-between py-2 border-b border-slate-100 text-xs">
-                    <span className="text-slate-500">Registry Hash</span>
+                    <span className="text-slate-500">File ID</span>
                     <span className="text-slate-500 text-right font-mono text-[10px]">MD5_b839a9c{selectedFile.id}f7cd02</span>
                   </div>
                 </div>
@@ -929,7 +932,7 @@ export default function ResultsPage() {
                   className="flex-1 px-4 py-3 bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 flex items-center justify-center gap-2 rounded-xl text-xs font-semibold border border-slate-200 transition-colors cursor-pointer"
                 >
                   <Globe className="w-4 h-4 text-slate-500" />
-                  <span>Open Resource</span>
+                  <span>Open File</span>
                 </a>
 
                 <button
@@ -937,7 +940,7 @@ export default function ResultsPage() {
                   className="flex-1 px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-2 rounded-xl text-xs font-semibold shadow-md shadow-blue-600/10 transition-colors cursor-pointer"
                 >
                   <CloudDownload className="w-4 h-4 text-white" />
-                  <span>Download Resource</span>
+                  <span>Download</span>
                 </button>
               </div>
             </motion.div>
@@ -947,10 +950,10 @@ export default function ResultsPage() {
 
       <ConfirmDialog
         isOpen={deleteDialogOpen}
-        title="Delete Scan History"
-        message="Are you sure you want to permanently delete this scan? This will remove all discovered files and history logs from your catalog registry."
-        confirmText="Delete Audit"
-        cancelText="Keep Audit"
+        title="Delete Scan"
+        message="Are you sure you want to delete this scan? This will remove all files and history for this website."
+        confirmText="Delete"
+        cancelText="Cancel"
         type="danger"
         onConfirm={handleConfirmDelete}
         onCancel={() => {

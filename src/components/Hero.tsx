@@ -11,7 +11,8 @@ export default function Hero() {
 
   const handleStartScan = (url: string) => {
     if (isAuthenticated) {
-      navigate(`/results?url=${encodeURIComponent(url)}`);
+      // Add timestamp to force re-scan
+      navigate(`/results?url=${encodeURIComponent(url)}&t=${Date.now()}`);
     } else {
       navigate(`/login?pendingUrl=${encodeURIComponent(url)}`);
     }
@@ -44,7 +45,7 @@ export default function Hero() {
         >
           <Zap className="w-3.5 h-3.5 text-blue-500 fill-blue-500/10 animate-pulse" />
           <span className="text-[10px] font-semibold text-blue-300 tracking-widest font-display uppercase">
-            DOCUMENT DISCOVERY
+            FILE SCANNER
           </span>
         </motion.div>
 
@@ -82,7 +83,7 @@ export default function Hero() {
               className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline flex items-center gap-1.5 mx-auto cursor-pointer font-sans"
               id="hero-dashboard-shortcut"
             >
-              Access your Scan History & Statistics Dashboard →
+              Go to Dashboard →
             </button>
           </motion.div>
         )}
